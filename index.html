@@ -3,50 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff9ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="จดหมายถึงพ่อ">
 <title>จดหมายถึงพ่อ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='24' width='112' height='74' fill='%23fff4e1' stroke='%23be8c64' stroke-width='4'/%3E%3Cpath d='M4 24 L60 68 L116 24' fill='%23fae2c4' stroke='%23be8c64' stroke-width='4'/%3E%3Cpath d='M60 80 C40 66 44 52 53 52 C57 52 60 55 60 58 C60 55 63 52 67 52 C76 52 80 66 60 80 Z' fill='%23b22234'/%3E%3C/svg%3E">
 <style>
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
   body {
-    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: #fff9ee; color: #462d23;
-    font-family: "Leelawadee UI", "Sarabun", "Noto Sans Thai", Tahoma, sans-serif;
-    padding: 24px;
+    margin: 0; background: #fff9ee; color: #462d23;
+    font-family: "Leelawadee UI", "Sarabun", "Noto Sans Thai", "Thonburi", Tahoma, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center;
   }
-  .card {
-    width: 100%; max-width: 460px; background: #fffdf8; border: 2px solid #e2cdb2;
-    border-radius: 14px; padding: 32px 28px; text-align: center;
+  .words {
+    width: 100%; max-width: 340px; min-height: 190px;
+    display: flex; align-items: flex-end; justify-content: center; margin-bottom: 14px;
   }
-  svg { width: 120px; height: auto; }
-  h1 { color: #b22234; font-size: 30px; margin: 14px 0 6px; }
-  p.lead { font-size: 18px; line-height: 1.7; margin: 0 0 22px; }
-  a.btn {
-    display: inline-block; background: #b22234; color: #fff; text-decoration: none;
-    font-size: 20px; font-weight: bold; padding: 14px 30px; border-radius: 10px;
+  .bubble {
+    width: 100%; background: #fffdf8; border: 2px solid #b22234; border-radius: 14px;
+    padding: 18px 18px 12px; position: relative; text-align: left;
+    opacity: 0; transform: translateY(10px) scale(.97); transition: opacity .25s, transform .25s;
   }
-  a.btn:hover { background: #961b2b; }
-  ol { text-align: left; font-size: 16px; line-height: 1.8; margin: 26px 0 0; padding-left: 22px; }
-  .note { color: #967d6e; font-size: 14px; margin-top: 14px; text-align: left; line-height: 1.6; }
-  .sign { margin-top: 22px; font-weight: bold; text-align: right; }
+  .bubble.on { opacity: 1; transform: none; }
+  .bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -11px; width: 18px; height: 18px;
+    background: #fffdf8; border-right: 2px solid #b22234; border-bottom: 2px solid #b22234;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .head { color: #b22234; font-weight: bold; font-size: 21px; margin-bottom: 6px; }
+  .body { font-size: 19px; line-height: 1.65; white-space: pre-line; }
+  .sign { text-align: right; color: #967d6e; font-weight: bold; font-size: 15px; margin-top: 8px; }
+  button.env {
+    border: 0; background: none; padding: 8px; cursor: pointer; font: inherit;
+  }
+  button.env svg { width: 104px; height: auto; display: block; transition: transform .12s; }
+  button.env:active svg { transform: scale(.92); }
+  .wiggle svg { animation: wig 1.6s ease-in-out infinite; }
+  @keyframes wig { 0%,60%,100% { transform: rotate(0); } 70% { transform: rotate(-7deg); } 80% { transform: rotate(7deg); } 90% { transform: rotate(-4deg); } }
+  @media (prefers-reduced-motion: reduce) { .wiggle svg { animation: none; } .bubble { transition: none; } }
+  .tap { color: #b22234; font-weight: bold; font-size: 17px; margin-top: 4px; min-height: 26px; }
+  .keep { color: #967d6e; font-size: 13.5px; line-height: 1.6; max-width: 320px; margin-top: 30px; }
+  .pc { display: none; margin-top: 12px; font-size: 13.5px; }
+  .pc a { color: #b22234; }
 </style>
 </head>
 <body>
-  <div class="card">
+  <div class="words">
+    <div class="bubble" id="bubble" aria-live="polite">
+      <div class="head" id="head">สุขสันต์วันพ่อ</div>
+      <div class="body" id="body"></div>
+      <div class="sign">จากเชน</div>
+    </div>
+  </div>
+
+  <button class="env wiggle" id="env" aria-label="เปิดจดหมาย">
     <svg viewBox="0 0 120 80" aria-hidden="true">
       <rect x="2" y="2" width="116" height="76" fill="#fff4e1" stroke="#be8c64" stroke-width="2.5"/>
       <path d="M2 78 L46 40 M118 78 L74 40" stroke="#be8c64" stroke-width="2.5" fill="none"/>
       <path d="M2 2 L60 48 L118 2" fill="#fae2c4" stroke="#be8c64" stroke-width="2.5"/>
       <path d="M60 58 C40 44 44 30 53 30 C57 30 60 33 60 36 C60 33 63 30 67 30 C76 30 80 44 60 58 Z" fill="#b22234"/>
     </svg>
-    <h1>สุขสันต์วันพ่อ</h1>
-    <p class="lead">มีจดหมายเล็ก ๆ ถึงพ่อ<br>ไว้ให้กำลังใจพ่อทุกวันที่เปิดคอม</p>
-    <a class="btn" href="letter-for-dad.zip" download>ดาวน์โหลดจดหมาย</a>
-    <ol>
-      <li>กดปุ่ม <b>ดาวน์โหลดจดหมาย</b></li>
-      <li>เปิดไฟล์ที่โหลดมา แล้วดับเบิลคลิก <b>จดหมายถึงพ่อ</b></li>
-      <li>ซองจดหมายเล็ก ๆ จะขึ้นที่มุมล่างขวาของจอ กดที่ซองได้เลย</li>
-    </ol>
-    <p class="note">ถ้ามีหน้าต่างสีฟ้าขึ้นเตือน ให้กด <b>More info (ข้อมูลเพิ่มเติม)</b> แล้วกด <b>Run anyway (เรียกใช้ต่อไป)</b> ไฟล์นี้เชนทำเอง ปลอดภัย</p>
-    <p class="sign">จากเชน</p>
-  </div>
+  </button>
+  <div class="tap" id="tap">มีจดหมายถึงพ่อ กดที่ซองได้เลย</div>
+
+  <div class="keep" id="keep">อยากเปิดอ่านได้ทุกวัน: กดเมนูของเบราว์เซอร์ แล้วเลือก <b>เพิ่มไปยังหน้าจอหลัก</b> ซองจดหมายจะไปอยู่บนหน้าจอโทรศัพท์ของพ่อ</div>
+  <div class="pc" id="pc">ใช้คอม Windows อยู่? <a href="letter-for-dad.zip" download>โหลดแบบที่ขึ้นมุมจอทุกครั้งที่เปิดเครื่อง</a></div>
+
+<script>
+var MSGS = [
+  "ขอบคุณที่เหนื่อยเพื่อบ้านเรามาตลอด\nเชนเห็นทุกอย่างที่พ่อทำนะ\n\nถึงไม่ค่อยได้พูดออกมา\nแต่เชนรักพ่อมาก",
+  "วันนี้เหนื่อยแค่ไหนก็ไม่เป็นไรนะพ่อ\nพ่อทำดีที่สุดแล้ว",
+  "พ่อเก่งที่สุดในสายตาเชนเสมอ",
+  "งานหนักแค่ไหน อย่าลืมพักบ้างนะพ่อ\nสุขภาพพ่อสำคัญที่สุด",
+  "ขอบคุณที่พ่อไม่เคยยอมแพ้\nเชนได้ความอดทนมาจากพ่อนี่แหละ",
+  "วันไหนที่ท้อ ให้รู้ไว้ว่า\nที่บ้านมีคนเป็นกำลังใจให้พ่อเสมอ",
+  "กินข้าวให้ตรงเวลา ดื่มน้ำเยอะ ๆ นะพ่อ\nเชนเป็นห่วง",
+  "พ่อไม่ต้องเก่งทุกเรื่องก็ได้\nแค่เป็นพ่อของเชน ก็ดีที่สุดแล้ว",
+  "ทุกอย่างที่เชนมีวันนี้\nมาจากมือพ่อทั้งนั้น\n\nขอบคุณนะพ่อ",
+  "ยิ้มหน่อยนะพ่อ\nวันนี้ต้องเป็นวันที่ดีแน่นอน",
+  "เชนภูมิใจที่ได้เป็นลูกของพ่อ",
+  "ปัญหาวันนี้ เดี๋ยวก็ผ่านไป\nพ่อผ่านเรื่องยากกว่านี้มาเยอะแล้ว",
+  "พ่อคือฮีโร่คนแรกของเชน\nและยังเป็นอยู่จนถึงวันนี้",
+  "เหนื่อยก็พัก ไม่ต้องฝืนนะพ่อ\nงานรอได้ แต่พ่อมีคนเดียว",
+  "ขอให้วันนี้งานราบรื่น เจอแต่คนดี ๆ\nแล้วกลับบ้านมาพร้อมรอยยิ้มนะพ่อ",
+  "เชนอาจไม่ค่อยได้บอก\nแต่เชนรักพ่อทุกวันนะ",
+  "สู้ ๆ นะพ่อ\nเชนเชียร์อยู่ตรงนี้เสมอ",
+  "ขอบคุณที่พ่อสอนให้เชนเป็นคนดี\nเชนจะทำให้พ่อภูมิใจ",
+  "วันนี้พ่อทำได้ดีมากแล้ว\nคืนนี้นอนหลับให้สบายนะ",
+  "อยู่กับเชนไปนาน ๆ นะพ่อ"
+];
+
+var bubble = document.getElementById('bubble');
+var head = document.getElementById('head');
+var body = document.getElementById('body');
+var env = document.getElementById('env');
+var tap = document.getElementById('tap');
+
+function load() { try { return parseInt(localStorage.getItem('dadLetterNext') || '0', 10) || 0; } catch (e) { return 0; } }
+function save(n) { try { localStorage.setItem('dadLetterNext', String(n)); } catch (e) {} }
+
+var now = new Date();
+var fathersDay = now.getMonth() === 11 && now.getDate() === 5;
+var next = load();                       // 0 = never opened
+var cur = (next <= 0 || fathersDay) ? 0 : Math.min(next, MSGS.length - 1);
+var opened = false;
+
+function step(i) { return (i % (MSGS.length - 1)) + 1; }
+
+function show() {
+  bubble.classList.remove('on');
+  setTimeout(function () {
+    head.style.display = cur === 0 ? '' : 'none';
+    body.textContent = MSGS[cur];
+    bubble.classList.add('on');
+  }, opened ? 140 : 0);
+}
+
+env.addEventListener('click', function () {
+  if (opened) cur = step(cur);
+  show();
+  opened = true;
+  save(step(cur));
+  env.classList.remove('wiggle');
+  tap.textContent = 'กดอีกครั้ง อ่านอีกฉบับ';
+});
+
+if (/Windows NT/.test(navigator.userAgent)) {
+  document.getElementById('pc').style.display = 'block';
+  document.getElementById('keep').style.display = 'none';
+}
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+  document.getElementById('keep').style.display = 'none';
+}
+</script>
 </body>
 </html>
