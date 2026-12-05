@@ -2,78 +2,122 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fff9ee">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbeedd">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="จดหมายถึงพ่อ">
 <title>จดหมายถึงพ่อ</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='4' y='24' width='112' height='74' fill='%23fff4e1' stroke='%23be8c64' stroke-width='4'/%3E%3Cpath d='M4 24 L60 68 L116 24' fill='%23fae2c4' stroke='%23be8c64' stroke-width='4'/%3E%3Cpath d='M60 80 C40 66 44 52 53 52 C57 52 60 55 60 58 C60 55 63 52 67 52 C76 52 80 66 60 80 Z' fill='%23b22234'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
-    margin: 0; background: #fff9ee; color: #462d23;
+    margin: 0; color: #462d23; overflow: hidden;
+    background: radial-gradient(120% 80% at 50% 62%, #fffaf1 0%, #fbeedd 55%, #f3dcc3 100%);
     font-family: "Leelawadee UI", "Sarabun", "Noto Sans Thai", "Thonburi", Tahoma, sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 20px; text-align: center;
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); text-align: center;
   }
-  .words {
-    width: 100%; max-width: 340px; min-height: 190px;
-    display: flex; align-items: flex-end; justify-content: center; margin-bottom: 14px;
+
+  .stage { position: relative; width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+  .slot { width: 100%; min-height: 292px; display: flex; align-items: flex-end; justify-content: center; }
+
+  /* the letter paper */
+  .paper {
+    position: relative; z-index: 2; width: 100%; margin-bottom: -46px; pointer-events: none;
+    background: #fffefb; border: 1px solid #e6d3b8; border-radius: 6px;
+    padding: 18px 20px 58px; text-align: left;
+    box-shadow: 0 10px 26px rgba(120, 70, 30, .16);
+    background-image: repeating-linear-gradient(#fffefb 0 33px, #f4e7d3 33px 34px);
+    background-position: 0 14px;
+    transform-origin: 50% 100%;
+    transform: translateY(62%) scale(.5); opacity: 0;
+    transition: transform .5s cubic-bezier(.2, .9, .25, 1.1), opacity .3s;
   }
-  .bubble {
-    width: 100%; background: #fffdf8; border: 2px solid #b22234; border-radius: 14px;
-    padding: 18px 18px 12px; position: relative; text-align: left;
-    opacity: 0; transform: translateY(10px) scale(.97); transition: opacity .25s, transform .25s;
-  }
-  .bubble.on { opacity: 1; transform: none; }
-  .bubble::after {
-    content: ""; position: absolute; left: 50%; bottom: -11px; width: 18px; height: 18px;
-    background: #fffdf8; border-right: 2px solid #b22234; border-bottom: 2px solid #b22234;
-    transform: translateX(-50%) rotate(45deg);
-  }
-  .head { color: #b22234; font-weight: bold; font-size: 21px; margin-bottom: 6px; }
-  .body { font-size: 19px; line-height: 1.65; white-space: pre-line; }
-  .sign { text-align: right; color: #967d6e; font-weight: bold; font-size: 15px; margin-top: 8px; }
+  .paper.on { transform: none; opacity: 1; }
+  .date { color: #a98f7c; font-size: 13px; text-align: right; line-height: 20px; }
+  .head { color: #b22234; font-weight: bold; font-size: 23px; line-height: 34px; }
+  .body { font-size: 19px; line-height: 34px; white-space: pre-line; }
+  .sign { display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-weight: bold; font-size: 16px; line-height: 34px; color: #7a5a48; }
+  .sign svg { width: 16px; height: 16px; }
+
+  /* the envelope */
   button.env {
-    border: 0; background: none; padding: 8px; cursor: pointer; font: inherit;
+    position: relative; width: 236px; height: 156px; border: 0; padding: 0; background: none;
+    cursor: pointer; font: inherit; display: block; filter: none;
   }
-  button.env svg { width: 104px; height: auto; display: block; transition: transform .12s; }
-  button.env:active svg { transform: scale(.92); }
-  .wiggle svg { animation: wig 1.6s ease-in-out infinite; }
-  @keyframes wig { 0%,60%,100% { transform: rotate(0); } 70% { transform: rotate(-7deg); } 80% { transform: rotate(7deg); } 90% { transform: rotate(-4deg); } }
-  @media (prefers-reduced-motion: reduce) { .wiggle svg { animation: none; } .bubble { transition: none; } }
-  .tap { color: #b22234; font-weight: bold; font-size: 17px; margin-top: 4px; min-height: 26px; }
-  .keep { color: #967d6e; font-size: 13.5px; line-height: 1.6; max-width: 320px; margin-top: 30px; }
-  .pc { display: none; margin-top: 12px; font-size: 13.5px; }
+  .env svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+  .env .back  { z-index: 1; }
+  .env .front { z-index: 3; }
+  .env .flap  { z-index: 4; height: 61.5%; transform-origin: 50% 0; transition: transform .45s ease-in; }
+  .env .flap .seal { transition: opacity .2s; }
+  .env.open .flap { transform: perspective(700px) rotateX(180deg); z-index: 1; }
+  .env.open .flap .seal { opacity: 0; }
+  .shadow { width: 200px; height: 14px; margin-top: 6px; border-radius: 50%; background: radial-gradient(closest-side, rgba(120, 70, 30, .22), transparent); }
+  .env.wiggle { animation: wig 1.8s ease-in-out infinite; }
+  @keyframes wig { 0%, 55%, 100% { transform: rotate(0); } 65% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } 85% { transform: rotate(-3deg); } }
+
+  .tap { color: #b22234; font-weight: bold; font-size: 17px; margin-top: 10px; min-height: 26px; }
+  .count { color: #a98f7c; font-size: 13px; min-height: 20px; margin-top: 2px; }
+  .keep { color: #967d6e; font-size: 13px; line-height: 1.6; max-width: 320px; margin-top: 18px; }
+  .pc { display: none; margin-top: 14px; font-size: 13.5px; }
   .pc a { color: #b22234; }
+
+  /* little hearts */
+  .fly { position: absolute; left: 50%; bottom: 110px; width: 20px; height: 20px; z-index: 5; pointer-events: none; animation: fly 1.5s ease-out forwards; }
+  .fly svg { width: 100%; height: 100%; display: block; }
+  @keyframes fly {
+    0%   { transform: translate(-50%, 0) scale(.3) rotate(0); opacity: 0; }
+    15%  { opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(var(--s)) rotate(var(--r)); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .env.wiggle { animation: none; }
+    .paper, .env .flap { transition: opacity .2s; }
+    .fly { display: none; }
+  }
 </style>
 </head>
 <body>
-  <div class="words">
-    <div class="bubble" id="bubble" aria-live="polite">
-      <div class="head" id="head">สุขสันต์วันพ่อ</div>
-      <div class="body" id="body"></div>
-      <div class="sign">จากเชน</div>
+  <div class="stage" id="stage">
+    <div class="slot">
+      <div class="paper" id="paper" aria-live="polite">
+        <div class="date" id="date"></div>
+        <div class="head" id="head">สุขสันต์วันพ่อ</div>
+        <div class="body" id="body"></div>
+        <div class="sign">จากเชน
+          <svg viewBox="0 0 40 36" aria-hidden="true"><path d="M20 34 C-6 16 2 0 12 0 C17 0 20 4 20 7 C20 4 23 0 28 0 C38 0 46 16 20 34 Z" fill="#b22234"/></svg>
+        </div>
+      </div>
     </div>
+
+    <button class="env wiggle" id="env" aria-label="เปิดจดหมาย">
+      <svg class="back" viewBox="0 0 236 156" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="233" height="153" rx="5" fill="#ecd3ae" stroke="#be8c64" stroke-width="3"/>
+      </svg>
+      <svg class="flap" viewBox="0 0 236 96" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M1.5 1.5 L118 94 L234.5 1.5 Z" fill="#fae2c4" stroke="#be8c64" stroke-width="3" stroke-linejoin="round"/>
+        <path class="seal" d="M118 80 C92 62 98 44 109 44 C114 44 118 48 118 52 C118 48 122 44 127 44 C138 44 144 62 118 80 Z" fill="#b22234"/>
+      </svg>
+      <svg class="front" viewBox="0 0 236 156" aria-hidden="true">
+        <path d="M1.5 6 L118 96 L234.5 6 L234.5 149.5 Q234.5 154.5 229.5 154.5 L6.5 154.5 Q1.5 154.5 1.5 149.5 Z" fill="#fff4e1" stroke="#be8c64" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M3 153 L92 78 M233 153 L144 78" stroke="#d9b48c" stroke-width="2.5" fill="none"/>
+      </svg>
+    </button>
+    <div class="shadow"></div>
   </div>
 
-  <button class="env wiggle" id="env" aria-label="เปิดจดหมาย">
-    <svg viewBox="0 0 120 80" aria-hidden="true">
-      <rect x="2" y="2" width="116" height="76" fill="#fff4e1" stroke="#be8c64" stroke-width="2.5"/>
-      <path d="M2 78 L46 40 M118 78 L74 40" stroke="#be8c64" stroke-width="2.5" fill="none"/>
-      <path d="M2 2 L60 48 L118 2" fill="#fae2c4" stroke="#be8c64" stroke-width="2.5"/>
-      <path d="M60 58 C40 44 44 30 53 30 C57 30 60 33 60 36 C60 33 63 30 67 30 C76 30 80 44 60 58 Z" fill="#b22234"/>
-    </svg>
-  </button>
   <div class="tap" id="tap">มีจดหมายถึงพ่อ กดที่ซองได้เลย</div>
-
-  <div class="keep" id="keep">อยากเปิดอ่านได้ทุกวัน: กดเมนูของเบราว์เซอร์ แล้วเลือก <b>เพิ่มไปยังหน้าจอหลัก</b> ซองจดหมายจะไปอยู่บนหน้าจอโทรศัพท์ของพ่อ</div>
+  <div class="count" id="count"></div>
+  <div class="keep" id="keep">อยากอ่านได้ทุกวัน: กดเมนูของเบราว์เซอร์ แล้วเลือก <b>เพิ่มไปยังหน้าจอหลัก</b></div>
   <div class="pc" id="pc">ใช้คอม Windows อยู่? <a href="letter-for-dad.zip" download>โหลดแบบที่ขึ้นมุมจอทุกครั้งที่เปิดเครื่อง</a></div>
 
 <script>
 var MSGS = [
-  "ขอบคุณที่เหนื่อยเพื่อบ้านเรามาตลอด\nเชนเห็นทุกอย่างที่พ่อทำนะ\n\nถึงไม่ค่อยได้พูดออกมา\nแต่เชนรักพ่อมาก",
+  "ขอบคุณที่เหนื่อยเพื่อบ้านเรามาตลอด\nเชนเห็นทุกอย่างที่พ่อทำนะ\nถึงไม่ค่อยได้พูดออกมา\nแต่เชนรักพ่อมาก",
   "วันนี้เหนื่อยแค่ไหนก็ไม่เป็นไรนะพ่อ\nพ่อทำดีที่สุดแล้ว",
   "พ่อเก่งที่สุดในสายตาเชนเสมอ",
   "งานหนักแค่ไหน อย่าลืมพักบ้างนะพ่อ\nสุขภาพพ่อสำคัญที่สุด",
@@ -81,7 +125,7 @@ var MSGS = [
   "วันไหนที่ท้อ ให้รู้ไว้ว่า\nที่บ้านมีคนเป็นกำลังใจให้พ่อเสมอ",
   "กินข้าวให้ตรงเวลา ดื่มน้ำเยอะ ๆ นะพ่อ\nเชนเป็นห่วง",
   "พ่อไม่ต้องเก่งทุกเรื่องก็ได้\nแค่เป็นพ่อของเชน ก็ดีที่สุดแล้ว",
-  "ทุกอย่างที่เชนมีวันนี้\nมาจากมือพ่อทั้งนั้น\n\nขอบคุณนะพ่อ",
+  "ทุกอย่างที่เชนมีวันนี้\nมาจากมือพ่อทั้งนั้น\nขอบคุณนะพ่อ",
   "ยิ้มหน่อยนะพ่อ\nวันนี้ต้องเป็นวันที่ดีแน่นอน",
   "เชนภูมิใจที่ได้เป็นลูกของพ่อ",
   "ปัญหาวันนี้ เดี๋ยวก็ผ่านไป\nพ่อผ่านเรื่องยากกว่านี้มาเยอะแล้ว",
@@ -94,48 +138,75 @@ var MSGS = [
   "วันนี้พ่อทำได้ดีมากแล้ว\nคืนนี้นอนหลับให้สบายนะ",
   "อยู่กับเชนไปนาน ๆ นะพ่อ"
 ];
+var HEART = '<svg viewBox="0 0 40 36"><path d="M20 34 C-6 16 2 0 12 0 C17 0 20 4 20 7 C20 4 23 0 28 0 C38 0 46 16 20 34 Z" fill="#b22234"/></svg>';
 
-var bubble = document.getElementById('bubble');
-var head = document.getElementById('head');
-var body = document.getElementById('body');
-var env = document.getElementById('env');
-var tap = document.getElementById('tap');
+var $ = function (id) { return document.getElementById(id); };
+var stage = $('stage'), paper = $('paper'), env = $('env'), tap = $('tap');
 
 function load() { try { return parseInt(localStorage.getItem('dadLetterNext') || '0', 10) || 0; } catch (e) { return 0; } }
 function save(n) { try { localStorage.setItem('dadLetterNext', String(n)); } catch (e) {} }
+function step(i) { return (i % (MSGS.length - 1)) + 1; }
 
 var now = new Date();
 var fathersDay = now.getMonth() === 11 && now.getDate() === 5;
-var next = load();                       // 0 = never opened
+var next = load();
 var cur = (next <= 0 || fathersDay) ? 0 : Math.min(next, MSGS.length - 1);
-var opened = false;
+var opened = false, busy = false;
 
-function step(i) { return (i % (MSGS.length - 1)) + 1; }
+try { $('date').textContent = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
 
-function show() {
-  bubble.classList.remove('on');
-  setTimeout(function () {
-    head.style.display = cur === 0 ? '' : 'none';
-    body.textContent = MSGS[cur];
-    bubble.classList.add('on');
-  }, opened ? 140 : 0);
+function fill() {
+  $('head').style.display = cur === 0 ? '' : 'none';
+  $('body').textContent = MSGS[cur];
+  $('count').textContent = 'ฉบับที่ ' + (cur + 1) + ' จาก ' + MSGS.length;
+}
+function hearts() {
+  for (var i = 0; i < 9; i++) {
+    var h = document.createElement('span');
+    h.className = 'fly';
+    h.innerHTML = HEART;
+    h.style.setProperty('--dx', (Math.random() * 260 - 130).toFixed(0) + 'px');
+    h.style.setProperty('--dy', (-150 - Math.random() * 190).toFixed(0) + 'px');
+    h.style.setProperty('--s', (0.6 + Math.random() * 0.9).toFixed(2));
+    h.style.setProperty('--r', (Math.random() * 80 - 40).toFixed(0) + 'deg');
+    h.style.animationDelay = (i * 45) + 'ms';
+    h.addEventListener('animationend', function () { this.remove(); });
+    stage.appendChild(h);
+  }
 }
 
 env.addEventListener('click', function () {
-  if (opened) cur = step(cur);
-  show();
-  opened = true;
-  save(step(cur));
-  env.classList.remove('wiggle');
-  tap.textContent = 'กดอีกครั้ง อ่านอีกฉบับ';
+  if (busy) return;
+  busy = true;
+  if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
+  var wait;
+  if (!opened) {
+    env.classList.remove('wiggle');
+    env.classList.add('open');
+    fill();
+    wait = 380;
+  } else {
+    paper.classList.remove('on');
+    cur = step(cur);
+    wait = 330;
+  }
+  setTimeout(function () {
+    fill();
+    paper.classList.add('on');
+    hearts();
+    opened = true;
+    save(step(cur));
+    tap.textContent = 'กดที่ซองอีกครั้ง อ่านอีกฉบับ';
+    setTimeout(function () { busy = false; }, 350);
+  }, wait);
 });
 
 if (/Windows NT/.test(navigator.userAgent)) {
-  document.getElementById('pc').style.display = 'block';
-  document.getElementById('keep').style.display = 'none';
+  $('pc').style.display = 'block';
+  $('keep').style.display = 'none';
 }
 if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
-  document.getElementById('keep').style.display = 'none';
+  $('keep').style.display = 'none';
 }
 </script>
 </body>
